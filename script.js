@@ -335,7 +335,7 @@ document.querySelectorAll(".flight-book-button").forEach((button) => {
     const optionIndex = Number(option.dataset.optionIndex);
     const farePerJourney = Number(option.dataset.farePerJourney);
     currentFlight = {
-      label: optionIndex === 0 ? "Lowest fare" : "Alternative fare",
+      label: optionIndex === 0 ? "Morning session" : "Afternoon session",
       farePerJourney,
       totalFare: farePerJourney * currentSearch.journeyCount * currentSearch.passengerTotal
     };
