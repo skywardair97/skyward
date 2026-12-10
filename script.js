@@ -222,6 +222,21 @@ const formatFare = (fare) => new Intl.NumberFormat("en-KE").format(fare);
 const passengerDescription = (counts) =>
   `${counts.adults} adult${counts.adults === 1 ? "" : "s"}, ${counts.children} child${counts.children === 1 ? "" : "ren"}, ${counts.infants} infant${counts.infants === 1 ? "" : "s"}`;
 
+const getSessionTimes = (origin, destination) => {
+  if (origin === "Nairobi") {
+    if (destination === "Ukunda") return ["08:45", "16:00"];
+    if (destination === "Malindi") return ["06:45", "15:30"];
+    if (destination === "Lamu") return ["06:45", "16:00"];
+    if (destination === "Diani") return ["08:45", "16:00"];
+    if (destination === "Kisumu") return ["08:45", "15:30"];
+  } else if (destination === "Nairobi") {
+    if (origin === "Ukunda") return ["07:45", "15:30"];
+    if (origin === "Malindi") return ["07:45", "15:30"];
+    if (origin === "Lamu") return ["07:45", "15:30"];
+  }
+  return ["07:45", "15:30"];
+};
+
 const flightForm = document.querySelector("#flight-form");
 const originSelect = flightForm.elements.origin;
 const destinationSelect = flightForm.elements.destination;
@@ -300,10 +315,14 @@ flightForm.addEventListener("submit", (event) => {
   };
 
   searchSummary.textContent = `${tripType}: ${currentSearch.origin} to ${destination} for ${currentSearch.passengers}${dateDescription ? `, ${dateDescription}` : ""}.`;
+  const sessionTimes = getSessionTimes(currentSearch.origin, destination);
   flightOptions.forEach((option, index) => {
     const farePerJourney = baseFare + index * 1500;
     const totalFare = farePerJourney * journeyCount * passengerTotal;
     option.dataset.farePerJourney = String(farePerJourney);
+    option.dataset.sessionTime = `${sessionTimes[index]} EAT`;
+    option.querySelector(".flight-option-details > div:nth-child(2) span").textContent =
+      `Depart ${sessionTimes[index]} EAT`;
     option.querySelector(".flight-option-fare strong").textContent = `From KSh ${formatFare(totalFare)}`;
     option.querySelector(".flight-option-fare span").textContent = `${returnTrip ? "Indicative roundtrip" : "Indicative one-way"} fare`;
   });
@@ -335,7 +354,7 @@ document.querySelectorAll(".flight-book-button").forEach((button) => {
     const optionIndex = Number(option.dataset.optionIndex);
     const farePerJourney = Number(option.dataset.farePerJourney);
     currentFlight = {
-      label: optionIndex === 0 ? "Morning session" : "Afternoon session",
+      label: `${optionIndex === 0 ? "Morning" : "Afternoon"} session - ${option.dataset.sessionTime}`,
       farePerJourney,
       totalFare: farePerJourney * currentSearch.journeyCount * currentSearch.passengerTotal
     };
